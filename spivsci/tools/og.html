@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url("../assets/fonts/Anton-Regular.ttf") format("truetype")}
+@font-face{font-family:Switzer;src:url("../assets/fonts/Switzer-Medium.otf") format("opentype");font-weight:500}
+@font-face{font-family:Switzer;src:url("../assets/fonts/Switzer-Bold.otf") format("opentype");font-weight:700}
+*{box-sizing:border-box}html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{background:#0B0E13;color:#EDF1F5;font-family:Switzer,Arial,sans-serif}
+.stage{position:relative;width:1200px;height:630px;padding:50px 56px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;overflow:hidden;background:
+radial-gradient(circle at 76% 34%,rgba(255,70,85,.10),transparent 34%),
+radial-gradient(circle at 84% 72%,rgba(45,212,191,.09),transparent 34%),#0B0E13}
+.stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(42,50,61,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(42,50,61,.16) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(90deg,#000,transparent 78%)}
+.stage:after{content:"";position:absolute;top:0;bottom:0;left:57%;width:1px;background:linear-gradient(transparent,#3A4452 20%,#3A4452 80%,transparent)}
+.copy{position:relative;z-index:2}
+.kicker{display:flex;align-items:center;gap:10px;color:#2DD4BF;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.kicker:before{content:"";width:30px;height:3px;background:#2DD4BF}
+h1{margin:16px 0 18px;font-family:Anton,Arial Narrow,Impact,sans-serif;font-weight:400;font-size:108px;line-height:.82;letter-spacing:.01em;text-transform:uppercase}
+h1 .spi{color:#FF4655}h1 .v{color:#EDF1F5}h1 .sci{color:#2DD4BF}
+p{margin:0;max-width:540px;color:#8A94A3;font-size:15px;line-height:1.5}
+.meta{display:flex;gap:20px;margin-top:24px;color:#5C6572;font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.meta b{color:#EDF1F5}
+.roster{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:#11161D;border:1px solid #2A323D}
+.card img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:top;display:block}
+.card span{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:7px 8px;font-family:Anton,Arial Narrow,sans-serif;font-size:14px;letter-spacing:.03em;text-transform:uppercase}
+.card small{font-family:Switzer,Arial,sans-serif;font-size:7px;font-weight:700;letter-spacing:.12em;color:#2DD4BF;text-transform:uppercase;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="copy">
+    <p class="kicker">Working prototype // PC multiplayer</p>
+    <h1><span class="spi">SPI</span><span class="v">v</span><span class="sci">SCI</span></h1>
+    <p>A class-based tactical shooter. Eight agents, six modes, fourteen maps.</p>
+    <div class="meta"><span><b>8</b> agents</span><span><b>6</b> modes</span><span><b>14</b> maps</span></div>
+  </div>
+  <div class="roster">
+    <div class="card"><img src="../assets/renders/ghost-pistol-3q.png" alt=""><span>Ghost<small>Pistol</small></span></div>
+    <div class="card"><img src="../assets/renders/boldbaatar-ak-hero.png" alt=""><span>Boldbaatar<small>AK-47</small></span></div>
+    <div class="card"><img src="../assets/renders/governess-ak-hero.png" alt=""><span>Governess<small>AK-47</small></span></div>
+    <div class="card"><img src="../assets/renders/schweizerstein-rifle-hero.png" alt=""><span>Schweizerstein<small>Rifle</small></span></div>
+  </div>
+</div>
+</body>
+</html>

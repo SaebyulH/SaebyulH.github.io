@@ -1,0 +1,482 @@
+[
+  {
+    "anim": "",
+    "character": "ghost",
+    "file": "ghost-ak-3q.png",
+    "id": "ghost-ak-3q",
+    "mode": 0,
+    "pitch": 8,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "ak",
+    "yaw": 34,
+    "zoom": 0.5
+  },
+  {
+    "anim": "",
+    "character": "ghost",
+    "file": "ghost-pistol-3q.png",
+    "id": "ghost-pistol-3q",
+    "mode": 0,
+    "pitch": 9,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "pistol",
+    "yaw": -32,
+    "zoom": 0.7
+  },
+  {
+    "anim": "",
+    "character": "ghost",
+    "file": "ghost-knife-low.png",
+    "id": "ghost-knife-low",
+    "mode": 1,
+    "pitch": 16,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "knife",
+    "yaw": 28,
+    "zoom": 0.2
+  },
+  {
+    "anim": "",
+    "character": "ghost",
+    "file": "ghost-sniper-wide.png",
+    "id": "ghost-sniper-wide",
+    "mode": 0,
+    "pitch": 4,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "sniper",
+    "yaw": -20,
+    "zoom": -0.3
+  },
+  {
+    "anim": "",
+    "character": "boldbaatar",
+    "file": "boldbaatar-ak-hero.png",
+    "id": "boldbaatar-ak-hero",
+    "mode": 0,
+    "pitch": 6,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "ak",
+    "yaw": -28,
+    "zoom": 0.3
+  },
+  {
+    "anim": "",
+    "character": "boldbaatar",
+    "file": "boldbaatar-pistol-3q.png",
+    "id": "boldbaatar-pistol-3q",
+    "mode": 0,
+    "pitch": 12,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "pistol",
+    "yaw": 32,
+    "zoom": 0.6
+  },
+  {
+    "anim": "",
+    "character": "boldbaatar",
+    "file": "boldbaatar-knife-low.png",
+    "id": "boldbaatar-knife-low",
+    "mode": 1,
+    "pitch": 18,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "knife",
+    "yaw": -34,
+    "zoom": 0.0
+  },
+  {
+    "anim": "",
+    "character": "boldbaatar",
+    "file": "boldbaatar-rifle-wide.png",
+    "id": "boldbaatar-rifle-wide",
+    "mode": 0,
+    "pitch": 2,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "rifle",
+    "yaw": 14,
+    "zoom": -0.4
+  },
+  {
+    "anim": "",
+    "character": "flygirl",
+    "file": "flygirl-sniper-hero.png",
+    "id": "flygirl-sniper-hero",
+    "mode": 0,
+    "pitch": 8,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "sniper",
+    "yaw": 36,
+    "zoom": 0.4
+  },
+  {
+    "anim": "",
+    "character": "flygirl",
+    "file": "flygirl-ak-3q.png",
+    "id": "flygirl-ak-3q",
+    "mode": 0,
+    "pitch": 7,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "ak",
+    "yaw": -30,
+    "zoom": 0.5
+  },
+  {
+    "anim": "",
+    "character": "flygirl",
+    "file": "flygirl-pistol-low.png",
+    "id": "flygirl-pistol-low",
+    "mode": 1,
+    "pitch": 17,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "pistol",
+    "yaw": 24,
+    "zoom": 0.1
+  },
+  {
+    "anim": "",
+    "character": "flygirl",
+    "file": "flygirl-knife-wide.png",
+    "id": "flygirl-knife-wide",
+    "mode": 0,
+    "pitch": 3,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "knife",
+    "yaw": -18,
+    "zoom": -0.3
+  },
+  {
+    "anim": "",
+    "character": "governess",
+    "file": "governess-ak-hero.png",
+    "id": "governess-ak-hero",
+    "mode": 0,
+    "pitch": 8,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "ak",
+    "yaw": 31,
+    "zoom": 0.5
+  },
+  {
+    "anim": "",
+    "character": "governess",
+    "file": "governess-pistol-3q.png",
+    "id": "governess-pistol-3q",
+    "mode": 0,
+    "pitch": 10,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "pistol",
+    "yaw": -33,
+    "zoom": 0.6
+  },
+  {
+    "anim": "",
+    "character": "governess",
+    "file": "governess-knife-low.png",
+    "id": "governess-knife-low",
+    "mode": 1,
+    "pitch": 16,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "knife",
+    "yaw": 22,
+    "zoom": 0.0
+  },
+  {
+    "anim": "",
+    "character": "schweizerstein",
+    "file": "schweizerstein-rifle-hero.png",
+    "id": "schweizerstein-rifle-hero",
+    "mode": 0,
+    "pitch": 7,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "rifle",
+    "yaw": -35,
+    "zoom": 0.4
+  },
+  {
+    "anim": "",
+    "character": "schweizerstein",
+    "file": "schweizerstein-pistol-3q.png",
+    "id": "schweizerstein-pistol-3q",
+    "mode": 0,
+    "pitch": 11,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "pistol",
+    "yaw": 30,
+    "zoom": 0.6
+  },
+  {
+    "anim": "",
+    "character": "schweizerstein",
+    "file": "schweizerstein-knife-low.png",
+    "id": "schweizerstein-knife-low",
+    "mode": 1,
+    "pitch": 17,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "knife",
+    "yaw": -26,
+    "zoom": 0.1
+  },
+  {
+    "anim": "",
+    "character": "nerd",
+    "file": "nerd-ak-hero.png",
+    "id": "nerd-ak-hero",
+    "mode": 0,
+    "pitch": 9,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "ak",
+    "yaw": 33,
+    "zoom": 0.5
+  },
+  {
+    "anim": "",
+    "character": "nerd",
+    "file": "nerd-pistol-3q.png",
+    "id": "nerd-pistol-3q",
+    "mode": 0,
+    "pitch": 10,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "pistol",
+    "yaw": -31,
+    "zoom": 0.6
+  },
+  {
+    "anim": "",
+    "character": "nerd",
+    "file": "nerd-knife-low.png",
+    "id": "nerd-knife-low",
+    "mode": 1,
+    "pitch": 16,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "knife",
+    "yaw": 25,
+    "zoom": 0.0
+  },
+  {
+    "anim": "",
+    "character": "blackhat",
+    "file": "blackhat-pistol-hero.png",
+    "id": "blackhat-pistol-hero",
+    "mode": 0,
+    "pitch": 8,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "pistol",
+    "yaw": -30,
+    "zoom": 0.5
+  },
+  {
+    "anim": "",
+    "character": "blackhat",
+    "file": "blackhat-rifle-3q.png",
+    "id": "blackhat-rifle-3q",
+    "mode": 0,
+    "pitch": 10,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "rifle",
+    "yaw": 34,
+    "zoom": 0.4
+  },
+  {
+    "anim": "",
+    "character": "blackhat",
+    "file": "blackhat-knife-low.png",
+    "id": "blackhat-knife-low",
+    "mode": 1,
+    "pitch": 17,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "knife",
+    "yaw": -24,
+    "zoom": 0.1
+  },
+  {
+    "anim": "Ak Human Shoot",
+    "character": "ghost",
+    "file": "ghost-ak-shoot.png",
+    "id": "ghost-ak-shoot",
+    "mode": 0,
+    "pitch": 7,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "ak",
+    "yaw": 22,
+    "zoom": 0.6
+  },
+  {
+    "anim": "Ak Human Shoot",
+    "character": "boldbaatar",
+    "file": "boldbaatar-ak-shoot.png",
+    "id": "boldbaatar-ak-shoot",
+    "mode": 0,
+    "pitch": 8,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "ak",
+    "yaw": -24,
+    "zoom": 0.4
+  },
+  {
+    "anim": "Ak Human Shoot",
+    "character": "flygirl",
+    "file": "flygirl-sniper-shoot.png",
+    "id": "flygirl-sniper-shoot",
+    "mode": 0,
+    "pitch": 6,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "sniper",
+    "yaw": 30,
+    "zoom": 0.4
+  },
+  {
+    "anim": "Ak Human Shoot",
+    "character": "governess",
+    "file": "governess-ak-shoot.png",
+    "id": "governess-ak-shoot",
+    "mode": 0,
+    "pitch": 8,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "ak",
+    "yaw": -30,
+    "zoom": 0.4
+  },
+  {
+    "anim": "Ak Human Shoot",
+    "character": "schweizerstein",
+    "file": "schweizerstein-rifle-shoot.png",
+    "id": "schweizerstein-rifle-shoot",
+    "mode": 0,
+    "pitch": 8,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "rifle",
+    "yaw": 28,
+    "zoom": 0.4
+  },
+  {
+    "anim": "Ak Human Inspect",
+    "character": "nerd",
+    "file": "nerd-ak-inspect.png",
+    "id": "nerd-ak-inspect",
+    "mode": 0,
+    "pitch": 7,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "ak",
+    "yaw": 20,
+    "zoom": 0.5
+  },
+  {
+    "anim": "Ak Human Inspect",
+    "character": "blackhat",
+    "file": "blackhat-rifle-inspect.png",
+    "id": "blackhat-rifle-inspect",
+    "mode": 0,
+    "pitch": 7,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "rifle",
+    "yaw": -22,
+    "zoom": 0.5
+  },
+  {
+    "anim": "",
+    "character": "stalker",
+    "file": "stalker-rifle-only.png",
+    "id": "stalker-rifle-only",
+    "mode": 0,
+    "pitch": 8,
+    "size": [
+      1200,
+      1600
+    ],
+    "weapon": "rifle",
+    "yaw": 24,
+    "zoom": 0.2
+  }
+]

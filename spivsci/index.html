@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPIvSCI — class-based tactical shooter</title>
+  <meta name="description" content="SPIvSCI is a class-based tactical shooter. Eight agents, six modes, fourteen maps. A working multiplayer prototype built in Godot 4.">
+  <meta name="theme-color" content="#0B0E13">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SPIvSCI — class-based tactical shooter">
+  <meta property="og:description" content="Eight agents, six modes, fourteen maps. A working multiplayer prototype built in Godot 4.">
+  <meta property="og:image" content="https://saebyulh.github.io/spivsci/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://saebyulh.github.io/spivsci/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SPIvSCI — class-based tactical shooter">
+  <meta name="twitter:description" content="Eight agents, six modes, fourteen maps. A working multiplayer prototype.">
+  <meta name="twitter:image" content="https://saebyulh.github.io/spivsci/assets/og.png">
+  <link rel="icon" href="assets/logo/favicon-32.png" sizes="32x32">
+  <link rel="icon" href="assets/logo/favicon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon-180.png">
+  <link rel="canonical" href="https://saebyulh.github.io/spivsci/">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="SPIvSCI home">
+        <img src="assets/logo/spivsci-lockup-horizontal.svg" alt="SPIvSCI">
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+        <span class="sr-only">Menu</span>
+      </button>
+      <nav class="nav" id="site-nav" aria-label="Primary">
+        <a href="#game">Game</a>
+        <a href="#agents">Agents</a>
+        <a href="#factions">Factions</a>
+        <a href="#maps">Maps</a>
+        <a href="#modes">Modes</a>
+        <a href="https://github.com/SaebyulH" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="nav-cta" href="../">Main site</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="hero-copy">
+          <p class="kicker">Working prototype // PC multiplayer</p>
+          <h1 id="hero-title">
+            <span class="sr-only">SPIvSCI — a class-based tactical shooter</span>
+            <span aria-hidden="true"><span class="spi">SPI</span><span class="v">v</span><span class="sci">SCI</span></span>
+          </h1>
+          <p class="lede">A class-based tactical shooter. Eight agents, six modes, fourteen maps.</p>
+          <p class="hero-sub">A multiplayer prototype built in Godot 4. Currently in development.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#agents">Meet the agents</a>
+            <a class="btn btn-secondary" href="../">Main site</a>
+          </div>
+          <div class="fact-row" aria-label="Game facts">
+            <span><i></i>8 agents</span>
+            <span><i></i>14 maps</span>
+            <span><i></i>6 modes</span>
+          </div>
+        </div>
+
+        <div class="roster" aria-label="Selected agents">
+          <a class="roster-card" href="#agents">
+            <img src="assets/renders/ghost-pistol-3q.png" alt="Ghost holding a pistol" width="1200" height="1600">
+            <span class="roster-meta"><b>Ghost</b><span>Pistol</span></span>
+          </a>
+          <a class="roster-card" href="#agents">
+            <img src="assets/renders/boldbaatar-ak-hero.png" alt="Gyenyeral Boldbaatar holding an AK-47" width="1200" height="1600">
+            <span class="roster-meta"><b>Boldbaatar</b><span>AK-47</span></span>
+          </a>
+          <a class="roster-card" href="#agents">
+            <img src="assets/renders/governess-ak-hero.png" alt="Governess holding an AK-47" width="1200" height="1600">
+            <span class="roster-meta"><b>Governess</b><span>AK-47</span></span>
+          </a>
+          <a class="roster-card" href="#agents">
+            <img src="assets/renders/schweizerstein-rifle-hero.png" alt="Dr. Schweizerstein holding a rifle" width="1200" height="1600">
+            <span class="roster-meta"><b>Schweizerstein</b><span>Rifle</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="game" aria-labelledby="game-title">
+      <div class="wrap section-inner">
+        <div class="game-grid">
+          <div class="game-copy">
+            <div>
+              <p class="section-index">01 / Build</p>
+              <h2 id="game-title">A working build.</h2>
+            </div>
+            <p class="body">The prototype is playable. It is not finished.</p>
+          </div>
+          <div class="game-frame">
+            <img src="assets/screenshots/gameplay-02-death-courtyard.jpg" alt="A player crossing a stone courtyard in death_courtyard2" width="1920" height="1080" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="agents" aria-labelledby="agents-title">
+      <div class="wrap section-inner">
+        <div class="section-head">
+          <div>
+            <p class="section-index">02 / Agents</p>
+            <h2 id="agents-title">The roster.</h2>
+          </div>
+        </div>
+        <div class="plate-grid">
+          <a class="plate-card" href="assets/renders/ghost-ak-shoot.png">
+            <img src="assets/renders/ghost-ak-shoot.png" alt="Ghost firing an AK-47" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>Ghost</h3><span>AK-47</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/ghost-pistol-3q.png">
+            <img src="assets/renders/ghost-pistol-3q.png" alt="Ghost holding a pistol" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>Ghost</h3><span>Pistol</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/boldbaatar-ak-shoot.png">
+            <img src="assets/renders/boldbaatar-ak-shoot.png" alt="Gyenyeral Boldbaatar firing an AK-47" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>Boldbaatar</h3><span>AK-47</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/boldbaatar-knife-low.png">
+            <img src="assets/renders/boldbaatar-knife-low.png" alt="Gyenyeral Boldbaatar holding a knife" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>Boldbaatar</h3><span>Knife</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/flygirl-sniper-shoot.png">
+            <img src="assets/renders/flygirl-sniper-shoot.png" alt="FlyGirl firing a sniper rifle" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>FlyGirl</h3><span>Sniper Rifle</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/flygirl-ak-3q.png">
+            <img src="assets/renders/flygirl-ak-3q.png" alt="FlyGirl holding an AK-47" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>FlyGirl</h3><span>AK-47</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/governess-ak-shoot.png">
+            <img src="assets/renders/governess-ak-shoot.png" alt="Governess firing an AK-47" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>Governess</h3><span>AK-47</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/governess-pistol-3q.png">
+            <img src="assets/renders/governess-pistol-3q.png" alt="Governess holding a pistol" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>Governess</h3><span>Pistol</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/schweizerstein-rifle-shoot.png">
+            <img src="assets/renders/schweizerstein-rifle-shoot.png" alt="Dr. Schweizerstein firing a rifle" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>Schweizerstein</h3><span>Rifle</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/nerd-ak-hero.png">
+            <img src="assets/renders/nerd-ak-hero.png" alt="Nerd holding an AK-47" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>Nerd</h3><span>AK-47</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/blackhat-pistol-hero.png">
+            <img src="assets/renders/blackhat-pistol-hero.png" alt="BlackHat holding a pistol" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>BlackHat</h3><span>Pistol</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/blackhat-rifle-3q.png">
+            <img src="assets/renders/blackhat-rifle-3q.png" alt="BlackHat holding a rifle" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>BlackHat</h3><span>Rifle</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/ghost-sniper-wide.png">
+            <img src="assets/renders/ghost-sniper-wide.png" alt="Ghost holding a sniper rifle" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>Ghost</h3><span>Sniper Rifle</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/boldbaatar-pistol-3q.png">
+            <img src="assets/renders/boldbaatar-pistol-3q.png" alt="Gyenyeral Boldbaatar holding a pistol" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>Boldbaatar</h3><span>Pistol</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/flygirl-knife-wide.png">
+            <img src="assets/renders/flygirl-knife-wide.png" alt="FlyGirl holding a knife" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>FlyGirl</h3><span>Knife</span></span>
+          </a>
+          <a class="plate-card" href="assets/renders/schweizerstein-pistol-3q.png">
+            <img src="assets/renders/schweizerstein-pistol-3q.png" alt="Dr. Schweizerstein holding a pistol" width="1200" height="1600" loading="lazy">
+            <span class="plate-meta"><h3>Schweizerstein</h3><span>Pistol</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="factions" id="factions" aria-labelledby="factions-title">
+      <div class="wrap">
+        <div class="factions-top">
+          <div>
+            <p class="section-index">03 / Factions</p>
+            <h2 id="factions-title">Two factions.</h2>
+          </div>
+        </div>
+        <div class="faction-lockup" aria-hidden="true">
+          <div class="faction-side spi">SPI</div>
+          <div class="faction-center">
+            <img src="assets/logo/spivsci-mark.svg" alt="">
+          </div>
+          <div class="faction-side sci">SCI</div>
+        </div>
+        <div class="faction-foot">
+          <span>SPI</span>
+          <span>SCI</span>
+          <span>FFA</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="maps" aria-labelledby="maps-title">
+      <div class="wrap section-inner">
+        <div class="section-head">
+          <div>
+            <p class="section-index">04 / Maps</p>
+            <h2 id="maps-title">Fourteen maps.</h2>
+          </div>
+        </div>
+        <div class="maps-grid">
+          <div class="map-board" aria-label="Stylised map schematic">
+            <svg viewBox="0 0 800 500" role="img" aria-labelledby="map-svg-title map-svg-desc">
+              <title id="map-svg-title">Stylised courtyard map schematic</title>
+              <desc id="map-svg-desc">A diagram with red and teal spawn zones, a central courtyard, a payload route and a capture point.</desc>
+              <defs>
+                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#2A323D" stroke-width="1" opacity=".55"/>
+                </pattern>
+              </defs>
+              <rect width="800" height="500" fill="#11161D"/>
+              <rect width="800" height="500" fill="url(#grid)"/>
+              <rect x="38" y="178" width="150" height="170" fill="#FF4655" fill-opacity=".12" stroke="#FF4655" stroke-width="1.5"/>
+              <rect x="612" y="178" width="150" height="170" fill="#2DD4BF" fill-opacity=".12" stroke="#2DD4BF" stroke-width="1.5"/>
+              <rect x="252" y="92" width="296" height="316" fill="none" stroke="#3A4452" stroke-width="2"/>
+              <rect x="288" y="130" width="224" height="86" fill="#1A2029" stroke="#2A323D"/>
+              <rect x="288" y="286" width="224" height="86" fill="#1A2029" stroke="#2A323D"/>
+              <rect x="336" y="230" width="128" height="40" fill="#0B0E13" stroke="#3A4452"/>
+              <circle cx="400" cy="250" r="26" fill="none" stroke="#FFC24B" stroke-width="2"/>
+              <circle cx="400" cy="250" r="4" fill="#FFC24B"/>
+              <path d="M188 282 H 288 V 250 H 372" fill="none" stroke="#8A94A3" stroke-width="2" stroke-dasharray="8 7"/>
+              <path d="M428 250 H 512 V 190 H 612" fill="none" stroke="#8A94A3" stroke-width="2" stroke-dasharray="8 7"/>
+              <path d="M188 330 H 260 V 380 H 540 V 330 H 612" fill="none" stroke="#2DD4BF" stroke-width="1" opacity=".35"/>
+              <text x="48" y="164" fill="#FF4655" font-family="Switzer, Arial" font-size="11" font-weight="700" letter-spacing="2">SPAWN / SPI</text>
+              <text x="622" y="164" fill="#2DD4BF" font-family="Switzer, Arial" font-size="11" font-weight="700" letter-spacing="2">SPAWN / SCI</text>
+              <text x="326" y="72" fill="#8A94A3" font-family="Switzer, Arial" font-size="9" font-weight="700" letter-spacing="2">UPPER ROUTE</text>
+              <text x="326" y="438" fill="#8A94A3" font-family="Switzer, Arial" font-size="9" font-weight="700" letter-spacing="2">LOWER ROUTE</text>
+              <text x="382" y="248" fill="#FFC24B" font-family="Switzer, Arial" font-size="9" font-weight="700" letter-spacing="1">POINT</text>
+              <text x="38" y="472" fill="#5C6572" font-family="Switzer, Arial" font-size="9" font-weight="700" letter-spacing="2">SCHEMATIC / NOT TO SCALE</text>
+            </svg>
+          </div>
+          <div class="map-list">
+            <div class="map-group">
+              <h3>Objective</h3>
+              <div class="map-names">
+                <div class="map-row">castle <span>Escort</span></div>
+                <div class="map-row">esc_castle <span>Escort</span></div>
+                <div class="map-row">dom_castle <span>Domination</span></div>
+                <div class="map-row">koth_castle <span>KOTH</span></div>
+                <div class="map-row">hyb_castle <span>Hybrid</span></div>
+              </div>
+            </div>
+            <div class="map-group">
+              <h3>Deathmatch</h3>
+              <div class="map-names">
+                <div class="map-row">death_castle <span>FFA</span></div>
+                <div class="map-row">death_courtyard2 <span>FFA</span></div>
+                <div class="map-row">death_mountain <span>FFA</span></div>
+                <div class="map-row">death_pit <span>FFA</span></div>
+                <div class="map-row">death_rocket <span>FFA</span></div>
+                <div class="map-row">death_stairs <span>FFA</span></div>
+                <div class="map-row">courtyard <span>FFA</span></div>
+              </div>
+            </div>
+            <div class="map-group">
+              <h3>Blockout</h3>
+              <div class="map-names">
+                <div class="map-row">2fort <span>Test</span></div>
+                <div class="map-row">bind <span>Test</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="modes" aria-labelledby="modes-title">
+      <div class="wrap section-inner">
+        <div class="section-head">
+          <div>
+            <p class="section-index">05 / Modes</p>
+            <h2 id="modes-title">Six modes.</h2>
+          </div>
+        </div>
+        <div class="modes-grid">
+          <div class="mode-card"><span class="num">01</span><h3>Escort</h3></div>
+          <div class="mode-card"><span class="num">02</span><h3>Domination</h3></div>
+          <div class="mode-card"><span class="num">03</span><h3>KOTH</h3></div>
+          <div class="mode-card"><span class="num">04</span><h3>Hybrid</h3></div>
+          <div class="mode-card"><span class="num">05</span><h3>Control</h3></div>
+          <div class="mode-card"><span class="num">06</span><h3>Deathmatch</h3></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ingame" aria-labelledby="ingame-title">
+      <div class="wrap section-inner">
+        <div class="section-head">
+          <div>
+            <p class="section-index">06 / In game</p>
+            <h2 id="ingame-title">Current build.</h2>
+          </div>
+        </div>
+        <div class="gameplay-strip">
+          <div class="shot"><img src="assets/screenshots/gameplay-01-ghost.jpg" alt="Ghost outside a stone courtyard" width="1920" height="1080" loading="lazy"></div>
+          <div class="shot"><img src="assets/screenshots/gameplay-02-death-courtyard.jpg" alt="A player crossing a courtyard in death_courtyard2" width="1920" height="1080" loading="lazy"></div>
+          <div class="shot"><img src="assets/screenshots/gameplay-03-firefight.jpg" alt="A firefight inside a stone building" width="1920" height="1080" loading="lazy"></div>
+        </div>
+        <div class="build-facts">
+          <span><b>Platform</b>PC / Windows</span>
+          <span><b>Networking</b>Listen, LAN, dedicated</span>
+          <span><b>Bots</b>Team, skill, traits</span>
+          <span><b>Release</b>Not announced</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="close" id="close" aria-labelledby="close-title">
+      <div class="wrap">
+        <div class="close-inner">
+          <p class="section-index">Status</p>
+          <h2 id="close-title">In development.</h2>
+          <p class="body">More work and contact links are on the main site.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="../">Main site</a>
+            <a class="btn btn-secondary" href="https://github.com/SaebyulH" target="_blank" rel="noopener noreferrer">GitHub profile</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <img src="assets/logo/spivsci-wordmark.svg" alt="SPIvSCI">
+        <nav class="footer-links" aria-label="Footer">
+          <a href="#agents">Agents</a>
+          <a href="#maps">Maps</a>
+          <a href="https://github.com/SaebyulH" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="../">Main site</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>SPIvSCI // working prototype // PC multiplayer // no release date</span>
+        <span>Anton OFL · Switzer · game-icons.net CC BY 3.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+</body>
+</html>
