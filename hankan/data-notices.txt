@@ -1,0 +1,63 @@
+HANKAN frequency and dictionary data notices
+
+Mandarin and Japanese word counts are adapted from TUBELEX, NAIST NLP.
+HANKAN selects and aggregates the published counts, filters summary rows,
+and estimates character occurrences from the original written tokens.
+Source: https://github.com/naist-nlp/tubelex
+
+Cantonese word counts, and some Jyutping and glosses, are adapted from
+Regine Lai and Grégoire Winterstein, Cifu v1 (LREC 2020), under GPL v3.
+HANKAN selects the adult spoken genre and reformats the imported data.
+Source and license: https://github.com/gwinterstein/Cifu
+
+Korean word counts are adapted from Hermit Dave's FrequencyWords,
+based on OPUS OpenSubtitles 2018, under CC BY-SA 4.0.
+Source: https://github.com/hermitdave/FrequencyWords/tree/master/content/2018/ko
+
+Vietnamese word counts are derived from UD Vietnamese VTB, under
+CC BY-SA 4.0. HANKAN aggregates tokens from its published CoNLL-U files.
+Source: https://universaldependencies.org/treebanks/vi_vtb/
+
+Mandarin dictionary data from CC-CEDICT contributors and MDBG, under
+CC BY-SA 4.0. Selected glosses, Traditional/Simplified forms, and Pinyin
+are reformatted for use in HANKAN.
+Source: https://www.mdbg.net/chinese/dictionary?page=cc-cedict
+
+Dictionary data and published examples from English Wiktionary
+contributors, extracted by Tatu Ylönen and Wiktextract via Kaikki,
+are adapted under CC BY-SA 4.0. HANKAN filters, selects, and reformats
+glosses, readings, and examples. The app links back to source entries.
+Source: https://kaikki.org/dictionary/
+License: https://creativecommons.org/licenses/by-sa/4.0/
+
+TUBELEX BSD 3-Clause license
+
+BSD 3-Clause License
+
+Copyright (c) 2022-4, Adam Nohejl
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

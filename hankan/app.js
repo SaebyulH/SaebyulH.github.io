@@ -1,21 +1,26 @@
-import {languages, sources, chars, words as seedWords, passages} from './catalog.js';
+import {languages, frequencySources, sources, chars, words as seedWords, passages} from './catalog.js';
 import {analyze, ranked, tokenize, characterId, characterReading, passageFromText, hanPattern, kanaLatin, hira} from './linguistics.js';
 import { api, appLocation, clearSession, finishSignIn, markURL, pagesMode, setAppLocation, signIn, storageKey } from './runtime.js';
+import { entryId, entrySense, indexEntries, meaningKey, standaloneCharacter } from './word-entries.js';
+import { corpora, frequencyWords } from './frequency-data.js';
 const root=document.querySelector('#app');
 const announce=document.querySelector('#announce');
+const noticesURL=new URL('./data-notices.txt',import.meta.url).href;
 const allLanguages=Object.keys(languages);
-const defaults={enabled:[...allLanguages],sort:'zh',tab:'characters',measure:'meaning',theme:'mineral',badge:'characters',heading:'default',definition:['en'],interface:'en',forms:{},knowledge:{chars:{},words:{},senses:{}},reader:{},datasets:[],positions:{},onboarded:false};
+const defaults={enabled:[...allLanguages],sort:'zh',tab:'characters',measure:'meaning',theme:'mineral',badge:'flags',badgePreferenceSet:false,heading:'default',definition:['en'],interface:'en',forms:{},knowledge:{chars:{},words:{},senses:{}},reader:{},datasets:[],positions:{},onboarded:false};
 const copy=value=>structuredClone(value);
-let state=copy(defaults), words=[...seedWords], wordMap=new Map(words.map(w=>[w.id,w]));
+let state=copy(defaults), words=[...seedWords,...frequencyWords], wordMap=new Map(words.map(w=>[w.id,w])), wordEntries=indexEntries(words);
 const charMap=new Map(chars.map(c=>[c.id,c]));
 let account=null, google=false, profileVersion=0, saves=Promise.resolve(), syncError='', authError='';
 let query='', readerFilter='all', limit=24, uploadFile, editorId, datasetMessage='', datasetError=false, previewId='', previewTimer, charModes={}, welcomeMore=false;
-let baseCache=new Map(), customCache=new Map();
+const readerCache=new Map(),customCache=new Map();
+const ranksFor=(data,kind)=>ranked(data[kind]).map(row=>({...row,rank:(kind==='word'?data.wordRanks:data.characterRanks)?.[row.id]??row.rank}));
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const e=esc;
 const percent=(a,b)=>b?+(a*100/b).toFixed(1):0;
 const number=n=>(n||0).toLocaleString();
 const encoded=encodeURIComponent;
+const formAnchor=id=>'form-'+encoded(id).replaceAll('%','_');
 const study=()=> state.enabled;
 const site=title=>document.title=title+' · HANKAN';
 const icons={
@@ -46,14 +51,22 @@ const navTranslations={
 };
 function navText(id){return navTranslations[state.interface]?.[Object.keys(navLabels).indexOf(id)] || navLabels[id];}
 const charHref=(id,lang)=>'/character/'+encoded(id)+'?lang='+lang;
-const wordHref=(id,lang)=>'/word/'+encoded(id)+'?lang='+lang;
-const badge=(lang)=>'<span class="badge '+lang+(state.badge==='flags'?' flag':'')+'" aria-label="'+languages[lang].name+'">'+(state.badge==='flags'?languages[lang].flag:languages[lang].badge)+'</span>';
+const definitionFlags={en:'🇺🇸',es:'🇪🇸',fr:'🇫🇷',de:'🇩🇪',ru:'🇷🇺',ar:'🇸🇦'};
+const badge=lang=>{
+  const name=interfaceNames[lang], flag=languages[lang]?.flag||definitionFlags[lang];
+  const useFlag=state.badge==='flags'||!languages[lang];
+  return '<span class="badge '+lang+(useFlag?' flag':'')+'" aria-hidden="true" title="'+name+'">'+(useFlag?flag:languages[lang].badge)+'</span>';
+};
 const brand=(href='/')=>'<a class="brand" href="'+href+'"><img src="'+e(markURL)+'" width="38" height="38" alt=""><span>HANKAN<small>LANGUAGE STUDIO</small></span></a>';
 const selectOptions=(choices,current)=>choices.map(([value,label])=>'<option value="'+e(value)+'"'+(value===current?' selected':'')+'>'+e(label)+'</option>').join('');
 const option=(key,label,checked)=>'<label class="check-row"><input type="checkbox" data-option="'+e(key)+'" '+(checked?'checked':'')+'><span>'+e(label)+'</span></label>';
 const sourceLink=(id,label)=>'<a class="ref" href="'+e(sources[id].url)+'" target="_blank" rel="noopener">'+e(label||sources[id].name)+' '+icon('external',13)+'</a>';
 function wiki(form,label,lang) { const sections={zh:'Chinese',yue:'Chinese',ja:'Japanese',ko:'Korean',vi:'Vietnamese'};return '<a class="ref" href="https://en.wiktionary.org/wiki/'+encoded(form)+(lang?'#'+sections[lang]:'')+'" target="_blank" rel="noopener">'+e(label||'Wiktionary')+' '+icon('external',13)+'</a>';}
-function definition(gloss){return e(gloss)+(state.definition[0]!=='en'?' <span class="language-label" lang="en">English</span>':'');}
+function definition(gloss, labelled=false){
+  if(!gloss)return '<span class="muted">Definition unavailable</span>';
+  return (labelled?badge('en')+' <span class="sr-only">English </span>':'')+'<span lang="en">'+e(gloss)+'</span>'+
+    (!state.definition.includes('en')?' <span class="language-label" lang="en">English</span>':'');
+}
 function headingForm(c) {
   const styles={default:c.regional.default,taiwan:c.regional.taiwan,mainland:c.id==='為'?'為':null,shinjitai:c.japanese,simplified:c.simplified};
   return styles[state.heading]||c.id;
@@ -77,7 +90,7 @@ function charForms(c,lang) {
   return [setting===languages[lang].forms[0]?c.id:form];
 }
 function merge(saved) {
-  return {...copy(defaults),...saved,knowledge:{...copy(defaults.knowledge),...saved?.knowledge}};
+  return {...copy(defaults),...saved,badge:saved?.badgePreferenceSet?saved.badge:defaults.badge,knowledge:{...copy(defaults.knowledge),...saved?.knowledge}};
 }
 let queued=false;
 function save() {
@@ -116,11 +129,11 @@ function activeContext() {
   return l&&languages[l]?l:sortInfo().lang;
 }
 function sortInfo(key=state.sort) {
-  if (key==='ja-on'||key==='ja-kun') return {lang:'ja',mode:key.slice(3),name:'Japanese starter corpus',label:key==='ja-on'?'Japanese on’yomi':'Japanese kun’yomi'};
+  if (key==='ja-on'||key==='ja-kun') return {lang:'ja',mode:key.slice(3),...frequencySources.ja,label:key==='ja-on'?'Japanese on’yomi':'Japanese kun’yomi'};
   const d=state.datasets.find(d=>'ds-'+d.id===key);
   if(d) return {lang:d.lang,mode:'all',dataset:d,name:d.title,label:d.title};
   const lang=languages[key]?key:state.enabled[0];
-  return {lang,mode:'all',name:languages[lang].name+' starter corpus',label:languages[lang].name+' frequency'};
+  return {lang,mode:'all',...frequencySources[lang],label:languages[lang].name+' frequency'};
 }
 function sortSelect() {
   const choices=study().map(lang=>[lang,languages[lang].name+' frequency']);
@@ -129,13 +142,11 @@ function sortSelect() {
   return '<label class="sort-control"><span>Frequency</span><select data-setting="sort" aria-label="Sort by frequency">'+selectOptions(choices,state.sort)+'</select></label>';
 }
 function dataFor(info) {
-  const key=info.lang+'-'+info.mode;
   if(info.dataset) {
     if(!customCache.has(info.dataset.id)) customCache.set(info.dataset.id,analyze([datasetPassage(info.dataset)],info.lang,words));
     return customCache.get(info.dataset.id);
   }
-  if(!baseCache.has(key)) baseCache.set(key,analyze(passages,info.lang,words,info.mode));
-  return baseCache.get(key);
+  return corpora[info.lang][info.mode];
 }
 const datasetPassage=d=>passageFromText(d.id,d.title,d.lang,d.text);
 function chKnow(id,lang,reading) {
@@ -145,10 +156,10 @@ function chKnow(id,lang,reading) {
 }
 function wKnow(w,reading) {
   const entry=state.knowledge.words[w.id]?.readings||{};
-  return {m:!!state.knowledge.senses[w.sense],p:reading?!!entry[reading]:Object.values(entry).some(Boolean)};
+  return {m:!!(state.knowledge.senses[meaningKey(w)] ?? state.knowledge.senses[w.sense]),p:reading?!!entry[reading]:Object.values(entry).some(Boolean)};
 }
-function intuitiveChar(id) {return !state.knowledge.chars[id]?.meaning && words.some(w=>state.knowledge.senses[w.sense]&&w.han.includes(id));}
-function intuitiveWord(w) {const glyphs=Array.from(w.form);return !state.knowledge.senses[w.sense] && !!w.han && glyphs.every(g=>hanPattern.test(g)) && glyphs.length===Array.from(w.han).length && Array.from(w.han).every(id=>state.knowledge.chars[id]?.meaning);}
+function intuitiveChar(id) {return !state.knowledge.chars[id]?.meaning && words.some(w=>w.han.includes(id)&&wKnow(w).m);}
+function intuitiveWord(w) {const glyphs=Array.from(w.form);return !wKnow(w).m && !!w.han && glyphs.every(g=>hanPattern.test(g)) && glyphs.length===Array.from(w.han).length && Array.from(w.han).every(id=>state.knowledge.chars[id]?.meaning);}
 const level=(known)=> (known.m?' is-meaning':'')+(known.p?' is-reading':'');
 const levelText=known=>[known.m?'meaning learned':'meaning unmarked',known.p?'pronunciation learned':'pronunciation unmarked'].join(', ');
 function buttonKnowledge(type,id,lang,key,label,on){
@@ -176,14 +187,14 @@ function googleButton(){
 function welcome() {
   const notes=()=>allLanguages.map(l=>{
     const data=dataFor(sortInfo(l));
-    const entry=ranked(data.characters).find(x=>x.id==='館');
-    return '<div>'+badge(l)+'<span>'+languages[l].name+'</span><strong>'+e(charMap.get('館').readings[l].map(r=>r.text).join(', '))+'<small>'+(entry?'#'+entry.rank+' · '+entry.count+' starter-corpus occurrences':'No measured Han occurrences')+'</small></strong></div>';
+    const entry=ranksFor(data,'characters').find(x=>x.id==='館');
+    return '<div>'+badge(l)+'<span>'+languages[l].name+'</span><strong>'+e(charMap.get('館').readings[l].map(r=>r.text).join(', '))+'<small>'+(entry?'#'+entry.rank+' · '+number(entry.count)+' · '+e(sortInfo(l).name):'No measured Han occurrences')+'</small></strong></div>';
   }).join('');
   site('A field guide to shared characters');
   return '<header class="public-nav"><div class="public-nav-inner">'+brand()+'<nav aria-label="Welcome"><a href="#example">How it works</a><a href="/sources">Sources & Credits</a></nav><a class="btn btn-outline" href="/dashboard">Open workspace '+icon('arrow',16)+'</a></div></header>'+
   '<main id="main" tabindex="-1" class="welcome"><section class="hero"><div class="hero-copy"><div class="hero-kicker"><span></span> THE SINO-XENIC LANGUAGE STUDIO</div><h1>One character.<br><em>Five languages.</em></h1><p class="hero-lede">Follow the characters that connect Mandarin, Cantonese, Korean, Japanese, and Vietnamese, from their first meanings to the sentences you’ll read today.</p><div class="hero-actions"><a class="btn btn-primary" href="/dashboard">Explore HANKAN '+icon('arrow',18)+'</a>'+googleButton()+'</div><p class="hero-foot" id="google-status" role="status">'+(authError?e(authError):appLocation().search.includes('auth=failed')?'Google sign-in couldn’t be completed. Please try again.':(google?'Start exploring as a guest, or sign in to keep your progress across devices.':'Start exploring as a guest. Your progress stays in this browser.'))+'</p></div>'+
   '<div class="hero-study" id="example"><div class="specimen"><div class="specimen-top"><span><span class="specimen-dot"></span> CHARACTER STUDY</span><span>U+9928</span></div><div class="specimen-grid"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span><div lang="zh-Hant" class="specimen-glyph">館</div></div><div class="specimen-caption"><div><strong>A hall or public building</strong><small>Traditional reference form</small></div><span class="specimen-variant" lang="zh-Hans">馆</span></div></div>'+
-  '<div class="worked"><div class="worked-top"><span>'+icon('book',16)+' FROM CHARACTER TO SENTENCE</span><span class="worked-lang">Mandarin</span></div><div class="worked-word"><a href="'+wordHref('zh-圖書館','zh')+'" lang="zh-Hant">圖書館</a><span>túshūguǎn <i>·</i> library</span></div><p lang="zh-Hant">今天我和朋友去<mark>圖書館</mark>。</p><small>Today I’m going to the library with a friend.</small><button class="text-btn" data-action="welcome-more" aria-expanded="'+welcomeMore+'">'+(welcomeMore?'Hide language notes':'Compare all five readings')+' '+icon('chevron',15)+'</button>'+(welcomeMore?'<div class="comparison">'+notes()+'<p class="worked-note">飠 (food) supplies the meaning component and 官 supplies the sound. Mandarin and Cantonese use 圖書館 for “library,” while Vietnamese uses thư viện (書院).</p>'+'<a href="'+charHref('館','zh')+'">See etymology and corpus counts '+icon('arrow',14)+'</a></div>':'')+'</div></div></section>'+
+  '<div class="worked"><div class="worked-top"><span>'+icon('book',16)+' FROM CHARACTER TO SENTENCE</span><span class="worked-lang">Mandarin</span></div><div class="worked-word"><a href="'+wordDestination('zh-圖書館','zh')+'" lang="zh-Hant">圖書館</a><span>túshūguǎn <i>·</i> library</span></div><p lang="zh-Hant">今天我和朋友去<mark>圖書館</mark>。</p><small>Today I’m going to the library with a friend.</small><button class="text-btn" data-action="welcome-more" aria-expanded="'+welcomeMore+'">'+(welcomeMore?'Hide language notes':'Compare all five readings')+' '+icon('chevron',15)+'</button>'+(welcomeMore?'<div class="comparison">'+notes()+'<p class="worked-note">飠 (food) supplies the meaning component and 官 supplies the sound. Mandarin and Cantonese use 圖書館 for “library,” while Vietnamese uses thư viện (書院).</p>'+'<a href="'+charHref('館','zh')+'">See etymology and corpus counts '+icon('arrow',14)+'</a></div>':'')+'</div></div></section>'+
   '<section class="language-band" aria-label="Languages">'+allLanguages.map(l=>'<a href="/dashboard?lang='+l+'">'+badge(l)+'<span><strong>'+languages[l].name+'</strong><small lang="'+languages[l].locale+'">'+languages[l].native+'</small></span></a>').join('')+'</section>'+
   '<section class="welcome-features"><div><span class="overline">THE LEARNING WORKSPACE</span><h2>From recognition to reading.</h2></div><div class="feature-grid"><a href="/dashboard">'+icon('dashboard',26)+'<strong>Explore the inventory</strong><span>Compare readings and follow familiar characters into new words.</span></a><a href="/reader">'+icon('reader',26)+'<strong>Read in context</strong><span>Browse short passages and turn on pronunciation support when you need it.</span></a><a href="/datasets">'+icon('datasets',26)+'<strong>Bring your own text</strong><span>Measure your coverage against the material you want to read.</span></a></div></section></main><footer class="public-footer">'+brand()+'<a href="/sources">Sources & Credits</a></footer>';
 }
@@ -201,26 +212,35 @@ function coverage(data,info,characters) {
   const tracked=characters?sum(data.characters):sum(data.word), total=characters?data.han:data.wordTotal;
   const amount=percent(tracked,total), extra=['ja','ko','vi'].includes(info.lang)&&info.mode==='all';
   const smaller=characters?data.letters:data.hanWordTotal, smallerTracked=characters?tracked:sum(data.hanWord);
-  const script=info.dataset?datasetPassage(info.dataset).script:passages.find(p=>p.lang===info.lang).script;
+  const script=info.dataset?datasetPassage(info.dataset).script:info.script;
   return '<aside class="coverage panel"><div class="panel-title"><span class="square-icon">'+icon('chart',18)+'</span><div><h2>Reading coverage</h2><p>'+e(info.name)+'</p></div></div><div class="segmented measure"><button data-measure="meaning" aria-pressed="'+!pronunciation+'">Meaning</button><button data-measure="pronunciation" aria-pressed="'+pronunciation+'">Pronunciation</button></div><div class="donut" style="--coverage:'+amount+'%" role="img" aria-label="'+(total?amount+' percent covered':'No eligible occurrences')+'"><div><strong>'+(total?amount+'%':'—')+'</strong><span>'+ (pronunciation?'pronounceable':'recognized')+'</span></div></div><p class="coverage-caption">'+(total?'You can '+(pronunciation?'pronounce':'recognize')+' <strong>'+number(tracked)+' of '+number(total)+'</strong> '+(characters?'Han-character':'word')+' occurrences.':'No eligible occurrences')+'</p>'+
-  (extra?'<div class="metric"><span>'+ (characters?'Contribution to whole text':'Words with Han forms or origins')+'<small>'+(characters?e(script):number(smallerTracked)+' of '+number(smaller)+' occurrences')+'</small></span><strong>'+(smaller?percent(smallerTracked,smaller)+'%':'—')+'</strong></div>':'')+
-  (!characters?'<div class="metric"><span>Unmatched word tokens</span><strong>'+number(data.unmatched)+'</strong></div>':'')+
-  '<div class="coverage-note">'+icon('sources',15)+'<span>Based on confirmed learning marks and actual occurrences in this material.</span></div></aside>';
+  (extra?'<div class="metric"><span>'+ (characters?'Contribution to whole text':'Words with identified Han forms or origins')+'<small>'+(characters?e(script):number(smallerTracked)+' of '+number(smaller)+' occurrences')+'</small></span><strong>'+(smaller?percent(smallerTracked,smaller)+'%':'—')+'</strong></div>':'')+
+  (!characters?'<div class="metric"><span>'+(info.dataset?'Unmatched word tokens':'Tokens outside the indexed vocabulary')+'</span><strong>'+number(data.unmatched)+'</strong></div>':'')+
+  '<div class="coverage-note">'+icon('sources',15)+'<span>'+(info.mode!=='all'?'Reading-type counts use dictionary-aligned forms. Ambiguous and unclassified readings remain in the overall sort.':'Based on confirmed learning marks and occurrences in this material.')+'</span></div>'+(info.source?sourceLink(info.source,'Corpus source'):'')+'</aside>';
 }
 function inventoryResults(){
-  const info=sortInfo(), data=dataFor(info), characters=state.tab==='characters', ranking=ranked(characters?data.characters:data.word), map=characters?charMap:wordMap;
+  const info=sortInfo(), data=dataFor(info), characters=state.tab==='characters', ranking=ranksFor(data,characters?'characters':'word'), map=characters?charMap:wordMap;
   const needle=query.trim().toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
   const matches=entry=>[entry.id,entry.form,entry.alternate,entry.simplified,entry.japanese,entry.gloss,...(characters?Object.values(entry.readings).flat().map(r=>r.text):[entry.reading])].filter(Boolean).some(s=>s.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu,'').includes(needle));
   const seen=new Set(ranking.map(x=>x.id));
   let results=ranking.filter(x=>!needle||matches(map.get(x.id)));
-  if(needle) results=results.concat([...map.values()].filter(x=>!seen.has(x.id)&&(characters||study().includes(x.lang))&&matches(x)).map(x=>({id:x.id})));
+  if(needle)results=results.concat([...map.values()].filter(x=>!seen.has(x.id)&&(characters||study().includes(x.lang))&&matches(x)).map(x=>({id:x.id})));
+  if(!characters){
+    const shownEntries=new Set();
+    results=results.filter(row=>{
+      const key=entryId(map.get(row.id));
+      if(shownEntries.has(key))return false;
+      shownEntries.add(key);
+      return true;
+    });
+  }
   const language=info.lang;
   const html=results.slice(0,limit).map(({id,count,rank})=>{
     const item=map.get(id), lang=characters?language:item.lang;
     const shown=characters?charForms(item,lang):wordForms(item), known=characters?chKnow(id,lang):wKnow(item);
     const reading=characters?item.readings[lang].map(r=>r.text).slice(0,2).join(' · '):item.reading || 'Reading unavailable';
     const intuitive=characters?intuitiveChar(id):intuitiveWord(item);
-    return '<article class="inventory-card '+(characters?'character-card':'word-card')+'"><a href="'+(characters?charHref(id,lang):wordHref(id,language))+'" '+(characters?'':'data-preview="'+e(id)+'" aria-keyshortcuts="ArrowDown"')+' aria-label="'+e(shown[0]+', '+item.gloss+', '+levelText(known)+(intuitive?', Intuitable':''))+'"><div class="card-meta"><span title="'+e(rank?number(count)+' occurrences · '+info.name:characters||item.lang===info.lang?'0 occurrences · '+info.name:'No frequency data for '+info.name)+'">'+(rank?'#'+rank:'—')+'</span>'+(shown[1]?'<span lang="'+languages[lang].locale+'">'+e(shown[1])+'</span>':'')+'</div><div class="card-glyph '+(characters?'':'word-outline')+level(known)+'" lang="'+languages[lang].locale+'">'+e(shown[0])+'</div><div class="card-reading">'+e(reading)+'</div><div class="card-gloss">'+definition(item.gloss)+'</div>'+(intuitive?'<span class="intuitable">Intuitable</span>':'')+'</a></article>';
+    return '<article class="inventory-card '+(characters?'character-card':'word-card')+'"><a href="'+(characters?charHref(id,lang):wordDestination(id,language))+'" '+(characters?'':'data-preview="'+e(id)+'" aria-keyshortcuts="ArrowDown"')+' aria-label="'+e(shown[0]+', '+(item.gloss||'Definition unavailable')+', '+levelText(known)+(intuitive?', Intuitable':''))+'"><div class="card-meta"><span title="'+e(rank?number(count)+' occurrences · '+info.name:characters||item.lang===info.lang?'0 occurrences · '+info.name:'No frequency data for '+info.name)+'">'+(rank?'#'+rank:'—')+'</span>'+(shown[1]?'<span lang="'+languages[lang].locale+'">'+e(shown[1])+'</span>':'')+'</div><div class="card-glyph '+(characters?'':'word-outline')+level(known)+'" lang="'+languages[lang].locale+'">'+e(shown[0])+'</div><div class="card-reading">'+e(reading)+'</div><div class="card-gloss">'+definition(item.gloss)+'</div>'+(intuitive?'<span class="intuitable">Intuitable</span>':'')+'</a></article>';
   }).join('');
   return '<div class="inventory-meta"><span><strong>'+number(results.length)+'</strong> '+(characters?'characters':'words')+(needle?' match your search':' in this corpus')+'</span><span>'+badge(language)+' '+languages[language].name+'</span></div>'+
     (html?'<div class="inventory-grid '+(characters?'':'words-grid')+'">'+html+'</div>':'<div class="empty"><strong>No matching entries</strong><p>Try a different spelling, reading, or definition.</p></div>')+
@@ -246,7 +266,7 @@ function wordLink(w,context=activeContext(),form=w.form,reading){
   return '<a class="word-outline inline-word'+level(known)+'" data-preview="'+e(w.id)+'" aria-keyshortcuts="ArrowDown"'+(reading?' data-reading="'+e(reading)+'"':'')+' href="'+wordDestination(w.id,context)+'" lang="'+languages[w.lang].locale+'" aria-label="'+e(form+', '+levelText(known))+'">'+Array.from(form,g=>knownSpan(g,w,w.lang,!!reading)).join('')+'</a>';
 }
 function rankLabel(rank,info) {
-  return rank?'<strong>#'+rank.rank+'</strong><small>'+number(rank.count)+' occurrences · '+e(info.name)+'</small>':'<strong class="unavailable">No frequency data</strong>';
+  return rank?'<strong>#'+rank.rank+'</strong><small>'+number(rank.count)+' occurrences · '+e(info.name)+'</small>':'<strong class="unavailable">No measured occurrences</strong>';
 }
 function wordRows(items,lang) {
   if(!items.length)return '<p class="muted">No entries with measured frequency in this material.</p>';
@@ -256,8 +276,8 @@ function charDetail(id) {
   const c=charMap.get(id); if(!c)return missing('Character');
   site(c.id);
   const lang=activeContext(),info=sortInfo(),useInfo=info.lang===lang?info:sortInfo(lang),data=dataFor(useInfo);
-  const japanese=sortInfo('ja'),japan=dataFor(japanese),jRank=ranked(japan.characters).find(x=>x.id===id);
-  const ordered=ranked(data.word).map(r=>({...r,w:wordMap.get(r.id)})).filter(x=>x.w?.han.includes(id));
+
+  const ordered=ranksFor(data,'word').map(r=>({...r,w:wordMap.get(r.id)})).filter(x=>x.w?.han.includes(id));
   const uses=ranked(data.uses[id]||{}).map(r=>({...r,w:wordMap.get(r.id.replace(/^standalone:/,'')),standalone:r.id.startsWith('standalone:')}));
   const useTotal=uses.reduce((n,x)=>n+x.count,0);
   const shareColors=['#4b8f67','#8dbb85','#bacd85','#bdded1','#789991','#d9e8e0','#e9eee9'];
@@ -268,47 +288,78 @@ function charDetail(id) {
   const shareRow=r=>'<div><span>'+(r.w?(r.standalone?'Standalone · ':'')+wordLink(r.w,lang):'Unresolved')+'</span><span>'+percent(r.count,useTotal)+'% · '+number(r.count)+'</span></div>';
   const overview='<section class="entry-hero panel"><div class="entry-glyph han-highlight'+level(chKnow(id,lang))+'" lang="'+(state.heading==='shinjitai'?'ja':state.heading==='simplified'?'zh-Hans':state.heading==='taiwan'?'zh-TW':'zh-Hant')+'">'+e(headingForm(c))+'</div><div><span class="overline">CHARACTER ENTRY</span><h2>'+definition(c.gloss)+'</h2><p class="variant-line">'+[c.id,c.simplified,c.japanese,...Object.values(c.regional)].filter((x,i,a)=>x&&x!==headingForm(c)&&a.indexOf(x)===i).map(x=>'<span lang="zh-Hant">'+e(x)+'</span>').join('')+(c.simplified==='里'?'<a href="'+charHref('里',lang)+'">里 also has its own entry</a>':'')+'</p>'+charControls(c,lang)+'</div></section>';
   const etymology=section('Radical, components &amp; etymology',c.etymology?'<div class="entry-facts"><div><small>Indexing radical</small><strong>'+e(c.etymology[0])+'</strong></div><div><small>Components</small><strong>'+e(c.etymology[1])+'</strong></div></div><p>'+e(c.etymology[2])+'</p>'+wiki(c.id):'<p class="muted">An editorial note is unavailable for this character.</p>'+wiki(c.id));
-  const readings=section('Readings and frequency','<div class="language-readings">'+study().map(l=>{
-    const li=useInfo.lang===l?useInfo:sortInfo(l), d=dataFor(li), rank=ranked(d.characters).find(x=>x.id===id);
-    return '<div><span>'+badge(l)+' '+languages[l].name+'</span><span lang="'+languages[l].locale+'">'+c.readings[l].map(r=>e(r.text)).join(' · ')+(id==='館'&&l==='ja'?'<small>たて and たち are restricted historical readings.</small>':'')+'</span><span>'+rankLabel(rank,li)+(l==='ko'||l==='vi'?'<small>'+number(d.characters[id])+' original-script · '+number(d.annotated[id])+' annotation-derived</small>':'')+'</span></div>';
-  }).join('')+'</div>'+sourceLink('unihan')+' '+sourceLink('starter','Corpus details'));
-  const breakdown=study().includes('ja')?section('Japanese reading breakdown','<p class="muted">'+(jRank?'Overall kanji rank #'+jRank.rank+' · '+number(jRank.count)+' occurrences':'No measured occurrences in the Japanese starter corpus.')+'</p><div class="table-list">'+[...c.readings.ja,{text:'?',type:''}].map(r=>({r,n:japan.charReadings[id]?.[r.text]||0})).sort((a,b)=>b.n-a.n).map(({r,n})=>'<div><strong>'+(r.text==='?'?'Unresolved':e(r.text))+'</strong><span>'+e(r.type||'')+'</span><span>'+(jRank?percent(n,jRank.count)+'% · '+n:'—')+'</span></div>').join('')+'</div>'+sourceLink('starter','Starter corpus')):'';
+  const readings=section('Readings and frequency','<div class="character-readings">'+study().map(l=>{
+    const li=useInfo.lang===l&&useInfo.mode==='all'?useInfo:sortInfo(l), d=dataFor(li), rank=ranksFor(d,'characters').find(x=>x.id===id);
+    const breakdown=l==='ja'?'<div class="japanese-breakdown"><h4>Japanese reading breakdown</h4>'+(li.dataset?'':'<p class="muted">Estimated from dictionary-aligned word forms. The corpus does not separate homograph readings.</p>')+'<div class="table-list">'+[...c.readings.ja,{text:'?',type:''}].map(r=>({r,n:d.charReadings[id]?.[r.text]||0})).sort((a,b)=>b.n-a.n).map(({r,n})=>'<div><strong>'+(r.text==='?'?'Unresolved':e(r.text))+'</strong><span>'+e(r.type||'')+'</span><span>'+(rank?percent(n,rank.count)+'% · '+number(n):'—')+'</span></div>').join('')+'</div></div>':'';
+    return '<section class="character-language" aria-labelledby="char-language-'+l+'"><h3 id="char-language-'+l+'">'+badge(l)+' '+languages[l].name+'</h3><div class="character-language-meta"><span lang="'+languages[l].locale+'">'+c.readings[l].map(r=>e(r.text)).join(' · ')+(id==='館'&&l==='ja'?'<small>たて and たち are restricted historical readings.</small>':'')+'</span><div>'+rankLabel(rank,li)+(l==='ko'||l==='vi'?'<small>'+number(d.characters[id])+' original-script · '+number(d.annotated[id])+' annotation-derived</small>':'')+(li.source?sourceLink(li.source,'Corpus source'):'')+'</div></div>'+breakdown+'</section>';
+  }).join('')+'</div>'+sourceLink('unihan'));
   const differences=section('Differences in meaning or use',id==='聽'?'<p>'+badge('yue')+' In colloquial Cantonese, 聽日 (ting1 jat6, “tomorrow”) and 聽朝 (ting1 ziu1, “tomorrow morning”) use 聽 as a phonetic borrowing.</p><div class="related-links">'+wordLink(wordMap.get('yue-聽日'),'yue')+wordLink(wordMap.get('yue-聽朝'),'yue')+'</div><a class="text-btn" href="/reader/yue-library#s-2">Read the example '+icon('arrow',15)+'</a>':'<p class="muted">Language-specific usage notes are unavailable for this entry.</p>');
   const compound=section('Compounds and standalone use','<div class="section-tools"><div class="segmented"><button data-char-mode="'+e(id)+'" data-mode="frequency" aria-pressed="'+(charModes[id]!=='share')+'">Frequency rank</button><button data-char-mode="'+e(id)+'" data-mode="share" aria-pressed="'+(charModes[id]==='share')+'">Share of uses</button></div>'+sortSelect()+'</div><p class="muted">'+e(useInfo.name)+' · '+languages[lang].name+'</p>'+(charModes[id]==='share'?(useTotal?'<div class="share-layout"><div class="donut share" style="background:conic-gradient('+gradient+')" role="img" aria-label="Distribution by word"><div><strong>'+useTotal+'</strong><span>character uses</span></div></div><div class="share-list">'+uses.slice(0,6).map(shareRow).join('')+(uses.length>6?'<details><summary>Other · '+percent(chartParts.at(-1),useTotal)+'%</summary>'+uses.slice(6).map(shareRow).join('')+'</details>':'')+'</div></div>':'<p class="muted">No eligible occurrences</p>'):wordRows(ordered,lang)));
-  const standalone=words.filter(w=>Array.from(w.form).length===1&&w.han===id&&(study().includes(w.lang)||appLocation().hash==='#word-'+encoded(w.id)));
-  return shell('dashboard','Character study','', '<a class="back-link" href="/dashboard">'+icon('back',16)+' Back to inventory</a><div class="detail-stack">'+overview+etymology+readings+breakdown+differences+compound+standalone.map(w=>'<section class="panel detail-panel" id="word-'+e(w.id)+'"><h2>Word entry · '+e(w.form)+'</h2><p>'+definition(w.gloss)+' <span class="muted">'+e(w.pos)+'</span></p>'+wordControls(w)+'<p>'+wiki(w.form,'Dictionary entry',w.lang)+'</p>'+exampleSection(w,false)+'</section>').join('')+'</div>');
+  const standalone=[...wordEntries.values()].filter(members=>standaloneCharacter(members)===id);
+  return shell('dashboard','Character study','', '<a class="back-link" href="/dashboard">'+icon('back',16)+' Back to inventory</a><div class="detail-stack">'+overview+etymology+readings+differences+compound+standalone.map(members=>renderWordEntry(members,lang,true)).join('')+'</div>');
 }
-function allExamples(w) {
-  const relevant=words.filter(x=>x.sense===w.sense&&(study().includes(x.lang)||x.id===w.id));
-  return [...new Set([...relevant,w])].flatMap(entry=>{
-    const built=dataFor(sortInfo(entry.lang)).examples[entry.id]||[];
-    const custom=state.datasets.filter(d=>d.examples!==false&&d.lang===entry.lang).flatMap(d=>dataFor(sortInfo('ds-'+d.id)).examples[entry.id]||[]);
-    return [...built.slice(0,2),...custom.slice(0,4)].map(example=>({...example,entry}));
-  });
+function readerData(lang){
+  if(!readerCache.has(lang))readerCache.set(lang,analyze(passages,lang,words));
+  return readerCache.get(lang);
 }
-function exampleSection(w,withTitle=true){
-  const examples=allExamples(w);
-  const html=examples.length?'<div class="example-list">'+examples.map(({line,translation,title,entry,passage,custom})=>'<div><span class="source-tag">'+badge(entry.lang)+' '+languages[entry.lang].name+'</span><div class="example-line" lang="'+languages[entry.lang].locale+'">'+renderTokens(line,entry.lang,{},entry.id)+'</div>'+(translation?'<p dir="auto">'+e(translation)+'</p>':'')+(custom&&state.datasets.find(d=>d.id===passage)?.reader===false?'<small>'+e(title)+'</small>':'<a class="ref" href="/reader/'+encoded(passage)+'">'+e(title)+' '+icon('arrow',13)+'</a>')+'</div>').join('')+'</div>':'<p class="muted">An example sentence is unavailable for this entry.</p>';
-  return withTitle?section('Example sentences',html):html;
+function examplesFor(w) {
+  const built=readerData(w.lang).examples[w.id]||[];
+  const custom=state.datasets.filter(d=>d.examples!==false&&d.lang===w.lang).flatMap(d=>dataFor(sortInfo('ds-'+d.id)).examples[w.id]||[]);
+  const published=(w.examples||[]).map(([line,translation])=>({line,translation,reference:true}));
+  return [...built.slice(0,2),...published,...custom.slice(0,4)];
+}
+function wordExamples(w){
+  const examples=examplesFor(w);
+  return '<section class="word-examples"><h4>Example sentences</h4>'+(examples.length?'<div class="example-list">'+examples.map(({line,translation,title,passage,custom,reference})=>'<div><div class="example-line" dir="auto" lang="'+languages[w.lang].locale+'">'+renderTokens(line,w.lang,{},w.id)+'</div>'+(translation?'<p lang="en" dir="auto">'+badge('en')+' '+e(translation)+'</p>':'')+(reference?wiki(w.form,'Wiktionary example',w.lang):custom&&state.datasets.find(d=>d.id===passage)?.reader===false?'<small>'+e(title)+'</small>':'<a class="ref" href="/reader/'+encoded(passage)+'">'+e(title)+' '+icon('arrow',13)+'</a>')+'</div>').join('')+'</div>':'<p class="muted">No examples available for this form.</p>')+'</section>';
+}
+function wordComponents(w,lang) {
+  const links=[...new Set(w.han)].filter(g=>charMap.has(g)).map(g=>'<a class="btn btn-outline" href="'+charHref(g,lang)+'">'+e(g)+' <span>'+definition(charMap.get(g).gloss)+'</span></a>');
+  return links.length?'<div class="related-links">'+links.join('')+'</div>':'';
+}
+function wordTranslations(w,lang) {
+  if(!w.gloss)return '';
+  const synonyms=words.filter(other=>other.lang!==w.lang&&entryId(other)!==entryId(w)&&other.sense===w.sense);
+  if(!synonyms.length)return '';
+  return '<div class="word-translations"><h4>Translations</h4><div class="related-links">'+synonyms.map(other=>'<span>'+badge(other.lang)+' <span class="sr-only">'+languages[other.lang].name+'</span>'+wordLink(other,lang)+'</span>').join('')+'</div></div>';
+}
+function wordLanguage(w,lang) {
+  const sort=sortInfo(), info=sort.lang===w.lang&&sort.mode==='all'?sort:sortInfo(w.lang);
+  const data=dataFor(info), rank=ranksFor(data,'word').find(row=>row.id===w.id);
+  const forms=wordForms(w), known=wKnow(w);
+  const readingCounts=data.wordReadings[w.id]||{};
+  const breakdown=w.lang==='ja'&&info.dataset&&rank&&Object.keys(readingCounts).length?'<div class="word-reading-breakdown">'+Object.entries(readingCounts).map(([reading,n])=>'<small>'+e(reading==='?'?'Unresolved':reading)+' · '+percent(n,rank.count)+'% of occurrences</small>').join('')+'</div>':'';
+  return '<section class="word-language" id="'+formAnchor(w.id)+'" aria-labelledby="language-'+formAnchor(w.id)+'"><div class="word-language-header"><h3 id="language-'+formAnchor(w.id)+'">'+badge(w.lang)+' '+languages[w.lang].name+'</h3><div class="word-frequency">'+rankLabel(rank,info)+'</div></div>'+
+    '<div class="word-form-line"><strong lang="'+languages[w.lang].locale+'">'+e(forms[0])+'</strong>'+forms.slice(1).map(form=>'<span class="variant" lang="'+languages[w.lang].locale+'">'+e(form)+'</span>').join('')+'<span class="muted">'+e(w.pos)+'</span></div>'+
+    '<div class="word-pronunciation"><span>Pronunciation</span> <strong lang="'+languages[w.lang].locale+'">'+e(w.reading||'Unavailable')+'</strong>'+breakdown+'</div>'+
+    '<div class="controls">'+(w.reading?buttonKnowledge('wp',w.id,w.lang,w.reading,'Pronounceable',known.p):'')+(intuitiveWord(w)?'<span class="intuitable">Intuitable</span>':'')+'</div>'+
+    wordExamples(w)+wordComponents(w,lang)+wordTranslations(w,lang)+
+    (w.id==='ja-来日'?'<p class="muted">來 / 来 (“come”) + 日, an abbreviation for 日本 (“Japan”).</p>':'')+wiki(w.form,'Dictionary source',w.lang)+'</section>';
+}
+function renderWordEntry(members,lang,embedded=false) {
+  const selected=appLocation().hash.slice(1);
+  const visible=members.filter(w=>study().includes(w.lang)||formAnchor(w.id)===selected);
+  const shown=visible.length?visible:members;
+  const senses=Map.groupBy(shown,entrySense);
+  const meanings='<div class="entry-senses">'+Array.from(senses.values(),group=>{
+    const w=group[0];
+    return '<div><p>'+definition(w.sharedSense||w.gloss,true)+'</p><div class="sense-languages">'+group.map(x=>'<a href="#'+formAnchor(x.id)+'" title="'+languages[x.lang].name+'">'+badge(x.lang)+'<span class="sr-only">'+languages[x.lang].name+'</span></a>').join('')+'</div>'+
+      (w.gloss?buttonKnowledge('wm',w.id,w.lang,'','Meaning–word linked',wKnow(w).m):'')+'</div>';
+  }).join('')+'</div>';
+  const head=members[0];
+  const glyph=wordHeading(head);
+  const title=embedded?'Word entry · '+e(glyph)+(members.length===1?' · '+languages[head.lang].name:''):'Meanings';
+  const overview='<section class="entry-hero panel"'+(embedded?' id="word-'+e(entryId(head))+'"':'')+'><div class="entry-glyph" lang="'+(hanPattern.test(glyph)&&members.length>1?'zh-Hant':languages[head.lang].locale)+'">'+e(glyph)+'</div><div><h2>'+title+'</h2>'+meanings+'</div></section>';
+  return overview+'<div class="panel detail-panel word-languages">'+shown.map(w=>wordLanguage(w,lang)).join('')+'</div>';
 }
 function wordDetail(id) {
-  const w=wordMap.get(id);if(!w)return missing('Word');
-  site(w.form);
-  const info=sortInfo(),lang=activeContext(),same=words.filter(x=>x.sense===w.sense || (x.han.length>=2 && x.han===w.han));
-  const visible=[w,...same.filter(x=>x.id!==w.id&&study().includes(x.lang))];
-  const senses=Map.groupBy(visible,x=>x.sense);
-  const overview='<section class="entry-hero panel"><div class="entry-glyph word-outline'+level(wKnow(w))+'" lang="'+languages[w.lang].locale+'">'+Array.from(wordHeading(w),g=>knownSpan(g,w,w.lang)).join('')+'</div><div><span class="overline">WORD ENTRY · '+languages[w.lang].name.toUpperCase()+'</span><h2>'+definition(w.gloss)+'</h2><p class="variant-line"><span>'+e(w.reading)+'</span>'+[w.form,w.alternate].filter(x=>x&&x!==wordHeading(w)).map(x=>'<span lang="'+languages[w.lang].locale+'">'+e(x)+'</span>').join('')+'</p>'+wordControls(w)+'</div></section>';
-  const components=[...new Set(w.han)].map(g=>'<a class="btn btn-outline" href="'+charHref(g,lang)+'">'+e(g)+' <span>'+definition(charMap.get(g)?.gloss)+'</span> '+icon('arrow',14)+'</a>').join('');
-  const meaning=section('Meanings and usage','<div class="sense-list">'+Array.from(senses.values(),group=>'<div><h3>'+definition(group[0].gloss)+'</h3>'+group.map(x=>'<div>'+badge(x.lang)+' '+(x.id===w.id?'<strong>'+e(x.form)+'</strong>':wordLink(x,lang))+'<span>'+e(x.pos)+'</span>'+wiki(x.form,'Source',x.lang)+'</div>').join('')+'</div>').join('')+'</div>');
-  const reading=section('Pronunciation and frequency','<div class="language-readings">'+visible.map(x=>{
-    const li=info.lang===x.lang?info:sortInfo(x.lang),d=dataFor(li),r=ranked(d.word).find(y=>y.id===x.id), readingCounts=d.wordReadings[x.id]||{};
-    const combos=x.lang==='ja'?ranked(Object.fromEntries(Object.entries(d.wordReadings).flatMap(([id,list])=>Object.entries(list).map(([key,n])=>[id+'|'+key,n])))):[];
-    return '<div><span>'+badge(x.lang)+' '+languages[x.lang].name+'</span><span lang="'+languages[x.lang].locale+'">'+e(x.reading)+(x.lang==='ja'&&r?Object.entries(readingCounts).map(([key,n])=>'<small>'+e(key)+' · '+percent(n,r.count)+'% of word occurrences · word–reading rank #'+combos.find(k=>k.id===x.id+'|'+key).rank+'</small>').join(''):'')+'</span><span>'+rankLabel(r,li)+'</span></div>';
-  }).join('')+'</div>');
-  const related=Array.from(new Set(w.han));
-  const d=dataFor(info);
-  const groups=related.length>=2?section('Related words','<div class="section-tools">'+sortSelect()+'</div>'+related.map(g=>'<h3>Other words with <a href="'+charHref(g,lang)+'">'+e(g)+'</a></h3>'+wordRows(ranked(d.word).map(r=>({...r,w:wordMap.get(r.id)})).filter(r=>r.w&&r.id!==w.id&&r.w.han.includes(g)).slice(0,25),lang)).join('')):'';
-  return shell('dashboard','Word study','', '<a class="back-link" href="/dashboard">'+icon('back',16)+' Back to inventory</a><div class="detail-stack">'+overview+meaning+reading+exampleSection(w)+(components?section('Constituent characters','<div class="related-links">'+components+'</div>'):'')+section('Etymology',w.id==='ja-来日'?'<p>來 / 来 (“come”) + 日, an abbreviation for 日本 (“Japan”). The compound describes coming to Japan.</p>'+wiki(w.form,'Japanese entry',w.lang):'<p class="muted">An editorial etymology is unavailable for this word.</p>'+wiki(w.form,'Dictionary entry',w.lang)+(w.release?'<p class="muted">Wiktextract release '+e(w.release)+' · CC BY-SA 4.0</p>':''))+groups+'</div>');
+  const members=wordEntries.get(id)||wordEntries.get(entryId(wordMap.get(id)||{id}));
+  if(!members?.length)return missing('Word');
+  const head=members[0],lang=activeContext();
+  site(wordHeading(head));
+  const related=[...new Set(members.flatMap(w=>Array.from(w.han)))];
+  const d=dataFor(sortInfo());
+  const groups=related.length>=2?section('Related words','<div class="section-tools">'+sortSelect()+'</div>'+related.map(g=>'<h3>Other words with <a href="'+charHref(g,lang)+'">'+e(g)+'</a></h3>'+wordRows(ranksFor(d,'word').map(r=>({...r,w:wordMap.get(r.id)})).filter(r=>r.w&&entryId(r.w)!==entryId(head)&&r.w.han.includes(g)).slice(0,25),lang)).join('')):'';
+  return shell('dashboard','Word study','', '<a class="back-link" href="/dashboard">'+icon('back',16)+' Back to inventory</a><div class="detail-stack">'+renderWordEntry(members,lang)+groups+'</div>');
 }
 function passageList(){
   const visible=[...passages,...state.datasets.filter(d=>d.reader!==false).map(datasetPassage)].filter(p=>p.category==='Custom dataset'||study().includes(p.lang));
@@ -436,7 +487,7 @@ function settings(){
 }
 function credits(){
   site('Sources & Credits');
-  return shell('sources','Sources & Credits','The dictionaries, passages, and typography behind HANKAN.','<div class="credits-grid">'+Object.entries(sources).map(([id,s])=>section(e(s.name),'<span class="license">'+e(s.license)+'</span><p>'+e(s.detail)+'</p>'+sourceLink(id,'Visit source'))).join('')+'</div>');
+  return shell('sources','Sources & Credits','The dictionaries, passages, and typography behind HANKAN.','<div class="credits-grid">'+Object.entries(sources).map(([id,s])=>section(e(s.name),'<span class="license">'+e(s.license)+'</span><p>'+e(s.detail)+'</p>'+sourceLink(id,'Visit source'))).join('')+'</div><p><a class="ref" href="'+e(noticesURL)+'">Data license notices</a></p>');
 }
 function missing(label){site(label+' unavailable');return shell('dashboard',label+' unavailable','', '<div class="empty"><a href="/dashboard">Return to the dashboard</a></div>');}
 function onboarding(){
@@ -465,7 +516,7 @@ function renderPreview() {
   if(!node)return;
   const w=wordMap.get(previewId);
   if(!w){node.hidden=true;return;}
-  const lang=activeContext(), example=allExamples(w).find(x=>x.entry.id===w.id);
+  const lang=activeContext(), example=examplesFor(w)[0];
   node.hidden=false;
   node.className='preview panel';
   node.innerHTML='<div class="preview-header"><div><span class="source-tag">'+badge(w.lang)+' '+languages[w.lang].name+'</span><h2 lang="'+languages[w.lang].locale+'">'+e(w.form)+'</h2></div><button class="quiet" data-action="close-preview" aria-label="Close preview">'+icon('close',20)+'</button></div><p>'+e(w.reading)+' · '+definition(w.gloss)+'</p>'+
@@ -474,7 +525,12 @@ function renderPreview() {
 }
 function wordDestination(id,lang) {
   const w=wordMap.get(id);
-  return w&&Array.from(w.form).length===1&&w.han.length===1?charHref(w.han,lang)+'#word-'+encoded(id):wordHref(id,lang);
+  const entry=w?entryId(w):id;
+  const members=wordEntries.get(entry)||[];
+  const standalone=standaloneCharacter(members);
+  const path=standalone?charHref(standalone,lang):'/word/'+encoded(entry)+'?lang='+lang;
+  const anchor=w&&(members.length>1||standalone)?'#'+formAnchor(id):standalone?'#word-'+encoded(entry):'';
+  return path+anchor;
 }
 function jump(){const h=appLocation().hash.slice(1);if(h) setTimeout(()=>document.getElementById(decodeURIComponent(h))?.scrollIntoView({block:'start'}),20);
   else if(current().page==='reader'&&state.positions[current().id]>0)setTimeout(()=>document.getElementById('s-'+state.positions[current().id])?.scrollIntoView({block:'center'}),30);
@@ -522,7 +578,7 @@ function updateKnowledge(button){
   const k=state.knowledge;
   if(type==='cm') {const entry=k.chars[id]??={};entry.meaning=!entry.meaning;}
   if(type==='cp') {const entry=k.chars[id]??={};const readings=(entry.readings??={})[lang]??={};readings[key]=!readings[key];}
-  if(type==='wm') {const {sense}=wordMap.get(id);k.senses[sense]=!k.senses[sense];}
+  if(type==='wm') {const word=wordMap.get(id);k.senses[meaningKey(word)]=!wKnow(word).m;}
   if(type==='wp') {const entry=k.words[id]??={};const readings=entry.readings??={};readings[key]=!readings[key];}
   const activeAnchorIndex=Array.from(document.querySelectorAll('[data-preview]')).indexOf(previewAnchor);
   const opened=Array.from(document.querySelectorAll('#preview details'),x=>x.open);
@@ -571,7 +627,7 @@ document.addEventListener('click',async event=>{
   const destination=link.getAttribute('href');
   if(destination.startsWith('#')&&(!pagesMode||!destination.startsWith('#/'))){
     if(pagesMode){
-      const anchor=document.getElementById(destination.slice(1));
+      const anchor=document.getElementById(decodeURIComponent(destination.slice(1)));
       if(anchor){event.preventDefault();anchor.scrollIntoView();}
     }
     return;
@@ -582,7 +638,7 @@ document.addEventListener('click',async event=>{
   event.preventDefault();
   const nextLang=url.searchParams.get('lang');
   if(url.pathname==='/dashboard'&&nextLang&&study().includes(nextLang)){state.sort=nextLang;save();}
-  if(url.pathname.startsWith('/word/'))route(wordDestination(decodeURIComponent(url.pathname.split('/')[2]),nextLang||activeContext()));else route(url);
+  if(url.pathname.startsWith('/word/')&&!url.hash)route(wordDestination(decodeURIComponent(url.pathname.split('/')[2]),nextLang||activeContext()));else route(url);
   jump();
 });
 document.addEventListener('input',event=>{
@@ -599,6 +655,7 @@ document.addEventListener('change',event=>{
       const url=appLocation();url.searchParams.set('lang',sortInfo().lang);setAppLocation(url,true);
     }
     if(key==='sort')limit=24;
+    if(key==='badge')state.badgePreferenceSet=true;
     save();render();return;
   }
   const studyId=el.dataset.study, definitionId=el.dataset.definition;
@@ -654,7 +711,15 @@ document.addEventListener('submit',async event=>{
     save();render();
   } catch(error) {datasetMessage=error.message;datasetError=true;status.textContent=datasetMessage;status.classList.add('error');submit.disabled=false;}
 });
-window.addEventListener('popstate',()=>{query='';closePreview();render(false);jump();});
+function normalizeWordRoute() {
+  const {page,id}=current();
+  if(page!=='word'||appLocation().hash)return;
+  const destination=wordDestination(id,activeContext());
+  if(destination.split(/[?#]/)[0]!==appLocation().pathname) {
+    setAppLocation(new URL(destination,appLocation()),true);
+  }
+}
+window.addEventListener('popstate',()=>{query='';closePreview();normalizeWordRoute();render(false);jump();});
 async function init(){
   try {const saved=localStorage.getItem(storageKey);if(saved)state=merge(JSON.parse(saved));}catch{}
   try { await finishSignIn(); }
@@ -665,17 +730,19 @@ async function init(){
     if(account){profileVersion=s.version;state=merge(s.state);}
   }
   if(dictionary.status==='fulfilled'&&Array.isArray(dictionary.value)){
-    words=[...seedWords,...dictionary.value];
+    const existing=new Set(words.map(w=>w.id));
+    words=[...words,...dictionary.value.filter(w=>!existing.has(w.id))];
     wordMap=new Map(words.map(w=>[w.id,w]));
+    wordEntries=indexEntries(words);
   }
-  const {page,id}=current();
+  const {page}=current();
   const l=new URLSearchParams(appLocation().search).get('lang');
   if(page==='dashboard'&&l&&study().includes(l)){state.sort=l;save();}
   if(account&&page==='welcome')route('/dashboard',true);
-  else if(page==='word'){
-    const destination=wordDestination(id,activeContext());
-    if(destination.startsWith('/character/'))route(destination,true);else render(false);
-  }else render(false);
+  else {
+    normalizeWordRoute();
+    render(false);
+  }
   jump();
 }
 init();

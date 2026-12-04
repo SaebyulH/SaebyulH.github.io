@@ -5,8 +5,21 @@ export const languages = {
   ja: {name:'Japanese', native:'日本語', code:'JA', locale:'ja-JP', flag:'🇯🇵', badge:'日', forms:['Kyūjitai','Shinjitai','Both']},
   vi: {name:'Vietnamese', native:'Tiếng Việt', code:'VI', locale:'vi-VN', flag:'🇻🇳', badge:'越', forms:['Mixed Latin–Chữ Hán','Latin only','Both']}
 };
+export const frequencySources = {
+  zh:{name:'TUBELEX Mandarin subtitles',source:'tubelex',script:'Chinese as published by TUBELEX'},
+  yue:{name:'Cifu Hong Kong adult speech',source:'cifu',script:'Traditional Chinese transcriptions'},
+  ko:{name:'OpenSubtitles 2018 Korean',source:'opensubtitles',script:'Korean subtitle spelling'},
+  ja:{name:'TUBELEX Japanese subtitles',source:'tubelex',script:'Modern Japanese mixed script'},
+  vi:{name:'UD Vietnamese VTB',source:'vtb',script:'Vietnamese Latin script'}
+};
 export const sources = {
-  starter:{name:'HANKAN starter passages',detail:'Original example sentences and short narrative passages created for HANKAN, 3 December 2026. The starter corpus is contemporary learner prose. All frequency counts are calculated from these passages.', license:'CC BY 4.0',url:'https://creativecommons.org/licenses/by/4.0/'},
+  cedict:{name:'CC-CEDICT Mandarin dictionary',detail:'CC-CEDICT contributors and MDBG. Traditional and simplified forms, Pinyin, and English glosses for frequent Mandarin words. HANKAN selects the first available short glosses and formats Pinyin with tone marks.',license:'CC BY-SA 4.0',url:'https://www.mdbg.net/chinese/dictionary?page=cc-cedict'}, 
+  tubelex:{name:'TUBELEX Mandarin and Japanese',detail:'NAIST TUBELEX contributors. Published word-form counts from YouTube subtitle tracks. Character counts are derived by weighting written forms by their token counts. Japanese reading assignments are limited to documented forms in the HANKAN lexicon; the corpus counts pool homographs.',license:'BSD 3-Clause',url:'https://github.com/naist-nlp/tubelex'},
+  cifu:{name:'Cifu Hong Kong Cantonese',detail:'Regine Lai and Grégoire Winterstein (2020). Published adult speech occurrence counts from the Cifu Hong Kong Cantonese frequency lexicon, version 1. Cifu also supplies some Cantonese Jyutping and glosses.',license:'GPL v3',url:'https://github.com/gwinterstein/Cifu'},
+  opensubtitles:{name:'OpenSubtitles 2018 Korean',detail:'OpenSubtitles contributors, processed by Hermit Dave for FrequencyWords. Counts are for published subtitle tokens, with Korean inflection and spelling retained.',license:'CC BY-SA 4.0',url:'https://github.com/hermitdave/FrequencyWords/tree/master/content/2018/ko'},
+  vtb:{name:'UD Vietnamese VTB',detail:'Universal Dependencies Vietnamese VTB contributors. Counts from annotated word tokens in its train, development, and test files, including multi-syllable words. The corpus consists of news text.',license:'CC BY-SA 4.0',url:'https://universaldependencies.org/treebanks/vi_vtb/'},
+  wiktextract:{name:'Kaikki Wiktextract dictionary extracts',detail:'Tatu Ylönen and Wiktionary contributors. English Wiktionary extracts supply glosses and attested pronunciations for frequent corpus forms. HANKAN filters and shortens the imported entries.',license:'CC BY-SA 4.0',url:'https://kaikki.org/dictionary/'},
+  starter:{name:'HANKAN starter passages',detail:'Original example sentences and short narrative passages created for HANKAN, 3 December 2026. The starter corpus is contemporary learner prose. Passages supply examples for the built-in Reader.', license:'CC BY 4.0',url:'https://creativecommons.org/licenses/by/4.0/'},
   unihan:{name:'Unicode Unihan Database',detail:'Unicode Consortium contributors. Character readings and variant reference, Unicode 17.0.',license:'Unicode License v3',url:'https://www.unicode.org/reports/tr38/'},
   wiktionary:{name:'Wiktionary',detail:'Wikimedia contributors. Entry-level links accompany the starter glossary and character notes. Imported glosses retain their project attribution.',license:'CC BY-SA 4.0',url:'https://en.wiktionary.org/'},
   jisho:{name:'JMdict via Jisho',detail:'Electronic Dictionary Research and Development Group. Japanese entry reference.',license:'CC BY-SA 4.0',url:'https://www.edrdg.org/jmdict/j_jmdict.html'},
@@ -187,7 +200,7 @@ ja|は||は|ja-topic|topic marker|particle|
 ja|が||が|ja-subject|subject marker|particle|
 vi|thư viện|書院|thư viện|library|library|noun|書
 vi|đại học|大學|đại học|university|university|noun|大學
-vi|sinh viên|成員|sinh viên|student|university student|noun|生
+vi|sinh viên|生員|sinh viên|university-student|university student|noun|生
 vi|thời gian|時間|thời gian|time|time|noun|時間
 vi|điện thoại|電話|điện thoại|telephone|telephone|noun|電話
 vi|văn hóa|文化|văn hóa|culture|culture|noun|文化
@@ -205,8 +218,7 @@ vi|đi||đi|go|to go|verb|
 vi|tôi||tôi|vi-i|I; me|pronoun|
 vi|và||và|vi-and|and|conjunction|`;
 export const words = rawWords.split('\n').map(row=>{
-  let [lang,form,alternate,reading,sense,gloss,pos,han='',extra='',mapping=''] = row.split('|');
-  if (lang==='vi' && form==='sinh viên') alternate='生員';
+  const [lang,form,alternate,reading,sense,gloss,pos,han='',extra='',mapping=''] = row.split('|');
   return {id:lang+'-'+form,lang,form,alternate,reading,sense,gloss,pos,han,extra:lang==='ko'&&form==='도서관'?[]:extra.trim().split(',').filter(Boolean),mapping:Object.fromEntries(mapping.split(',').filter(Boolean).map(x=>x.split(':')))};
 });
 export const passages = [
